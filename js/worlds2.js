@@ -122,7 +122,11 @@ window.BNB = window.BNB || {};
         for (let i = 0; i < p.count; i++) {
             const x = base[i * 3], y = base[i * 3 + 1];
             if (o.tri) base[i * 3 + 1] = y * (1 - x / w * 0.96);
-            if (o.notch && y < -h + 1e-4 && Math.abs(x) < w * 0.26) base[i * 3 + 1] = -h + o.notch * (1 - Math.abs(x) / (w * 0.26));
+            if (o.notch && Math.abs(x) < w * 0.26) {
+                // Lift the nearby rows with the hem so the V never folds through the cloth.
+                const lift = o.notch * (1 - Math.abs(x) / (w * 0.26));
+                base[i * 3 + 1] = y + lift * Math.max(0, 1 - (y + h) / (o.notch + h / ny));
+            }
         }
         p.array.set(base);
         g.computeVertexNormals();
@@ -270,7 +274,22 @@ window.BNB = window.BNB || {};
             k.prop(kerb);
 
             // --- the tournament camp: striped pavilions, pennants and hanging banners --------
-            const flagParts = [], pennants = [];
+            // Pin the cloth to the outside of a sleeve below each finial. Its +X edge
+            // faces downwind even on rotated tents, so the moving end stays clear.
+            const byCol = {}, flagYaw = F.face - 5 * Math.PI / 6, flagHeight = 0.42;
+            const tentMount = { y: 3.79, radius: 0.045, scale: 1 };
+            const poleMount = { y: 4.58, radius: 0.082, scale: 0.9 };
+            function sleeve(mount, yaw) {
+                return { g: G.cyl(mount.radius, mount.radius, flagHeight * mount.scale, 8),
+                    y: mount.y, ry: flagYaw - yaw, c: '#f2c94c' };
+            }
+            function flyPennant(x, z, s, mount, color) {
+                const offset = s * mount.radius;
+                (byCol[color] = byCol[color] || []).push({
+                    x: x + Math.cos(flagYaw) * offset, y: mount.y * s, z: z - Math.sin(flagYaw) * offset,
+                    s: s * mount.scale, ry: flagYaw
+                });
+            }
             function tent(u, v, s, c1, c2, flagC) {
                 if (!k.free(F.x(u, v), F.z(u, v), 1.8 * s, 3.5 * s)) return false;
                 const n = 12, parts = [];
@@ -283,9 +302,10 @@ window.BNB = window.BNB || {};
                 }
                 parts.push({ g: G.box(0.72, 1.25, 0.04), y: 0.62, z: 1.3, c: '#4a3426' });
                 parts.push({ g: G.cyl(0.035, 0.035, 1.1, 5), y: 3.55, c: '#7a5a3a' }, { g: G.ball(0.08, 0), y: 4.1, c: '#f2c94c' });
-                const x = F.x(u, v), z = F.z(u, v);
-                k.prop(parts, { x: x, z: z, s: s, ry: F.face + k.range(-0.4, 0.4), cast: true });
-                pennants.push({ x: x, y: 3.95 * s, z: z, s: s, color: flagC });
+                const x = F.x(u, v), z = F.z(u, v), yaw = F.face + k.range(-0.4, 0.4);
+                parts.push(sleeve(tentMount, yaw));
+                k.prop(parts, { x: x, z: z, s: s, ry: yaw, cast: true });
+                flyPennant(x, z, s, tentMount, flagC);
                 return true;
             }
             tent(-12.5, 4.5, 1.15, '#d8423a', '#f6efe0', '#f2c94c');
@@ -301,26 +321,33 @@ window.BNB = window.BNB || {};
                     c.fillStyle = '#f2c94c';
                     c.beginPath(); [[16, 74], [16, 46], [24, 58], [32, 40], [40, 58], [48, 46], [48, 74]].forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.fill();
                     c.fillRect(16, 78, 32, 8);
-                    c.fillRect(29, 98, 6, 40); c.fillRect(20, 108, 24, 6);
+                    // Keep the insignia above the rows shaped into the split hem.
+                    c.fillRect(29, 89, 6, 23); c.fillRect(20, 95, 24, 6);
                 });
             };
-            const bannerCloth = cloth(k, 1.0, 2.5, 4, 10, { notch: 0.5, amp: 0.1, waves: 1.3, speed: 1.4 });
+            // Keep even the deepest backswing in front of the widest part of the post.
+            const postRadius = 0.09, sway = 0.1, barZ = postRadius + sway + 0.02;
+            const barY = 4.3, barSize = 0.08;
+            const bannerCloth = cloth(k, 1.0, 2.5, 4, 10, { notch: 0.5, amp: sway, waves: 1.3, speed: 1.4 });
             const banners = { red: [], blue: [] };
             const poleList = [];
             function bannerPole(u, v, which) {
                 const x = F.x(u, v), z = F.z(u, v);
                 if (!k.free(x, z, 0.6, 4.6)) return;
                 poleList.push({ x: x, z: z, ry: F.face });
-                const ox = Math.sin(F.face) * 0.08, oz = Math.cos(F.face) * 0.08;
-                banners[which].push({ x: x + ox, y: 4.25, z: z + oz, ry: F.face });
-                pennants.push({ x: x, y: 4.82, z: z, s: 0.9, color: which === 'red' ? '#3d6fc2' : '#d8423a' });
+                const ox = Math.sin(F.face) * barZ, oz = Math.cos(F.face) * barZ;
+                banners[which].push({ x: x + ox, y: barY - barSize / 2, z: z + oz, ry: F.face });
+                flyPennant(x, z, 1, poleMount, which === 'red' ? '#3d6fc2' : '#d8423a');
             }
             bannerPole(-10.5, 1.5, 'red'); bannerPole(10.8, 2.5, 'blue');
             bannerPole(-9.5, 10.5, 'blue'); bannerPole(9.8, 12.5, 'red');
             bannerPole(17.5, 19.5, 'red'); bannerPole(23.6, 21.5, 'blue');
             const pole = k.merge([
-                { g: G.cyl(0.07, 0.09, 4.8, 6), y: 2.4, c: '#6e4c30' }, { g: G.box(1.3, 0.08, 0.08), y: 4.3, c: '#6e4c30' },
-                { g: G.ball(0.1, 0), x: -0.66, y: 4.3, c: '#f2c94c' }, { g: G.ball(0.1, 0), x: 0.66, y: 4.3, c: '#f2c94c' },
+                { g: G.cyl(0.07, postRadius, 4.8, 6), y: 2.4, c: '#6e4c30' },
+                sleeve(poleMount, F.face),
+                { g: G.box(barSize, barSize, barZ - barSize / 2), y: barY, z: (barZ - barSize / 2) / 2, c: '#6e4c30' },
+                { g: G.box(1.3, barSize, barSize), y: barY, z: barZ, c: '#6e4c30' },
+                { g: G.ball(0.1, 0), x: -0.66, y: barY, z: barZ, c: '#f2c94c' }, { g: G.ball(0.1, 0), x: 0.66, y: barY, z: barZ, c: '#f2c94c' },
                 { g: G.cone(0.1, 0.3, 6), y: 4.95, c: '#f2c94c' }
             ]);
             k.instanced(pole, k.vmat(), poleList, { cast: true });
@@ -328,9 +355,7 @@ window.BNB = window.BNB || {};
             Object.keys(banners).forEach(key => { if (banners[key].length) k.instanced(bannerCloth.geo, bannerMats[key], banners[key], { cast: true }); });
 
             // Little pennants flying from every tent and pole top (one shared waving cloth).
-            const pennant = cloth(k, 0.9, 0.42, 5, 1, { flag: true, tri: true, amp: 0.1, waves: 3, speed: 3.2 });
-            const byCol = {};
-            pennants.forEach(p => { (byCol[p.color] = byCol[p.color] || []).push({ x: p.x, y: p.y, z: p.z, s: p.s, ry: F.face - Math.PI / 2 - 0.5 }); });
+            const pennant = cloth(k, 0.9, flagHeight, 5, 1, { flag: true, tri: true, amp: 0.1, waves: 3, speed: 3.2 });
             Object.keys(byCol).forEach(c => k.instanced(pennant.geo, k.mat(c, { side: T.DoubleSide, rough: 0.9 }), byCol[c]));
 
             // Archery targets with hay bales, a cart and barrels round the camp.
@@ -734,7 +759,7 @@ window.BNB = window.BNB || {};
             for (let i = 0; i + 1 < railLamps.length; i++) {
                 const a = railLamps[i], b = railLamps[i + 1];
                 if (b[0] - a[0] > 12) continue;
-                spans.push([[a[0] + 0.62, 3.4, a[1]], [b[0] - 0.62, 3.4, b[1]], 0.75]);
+                spans.push([[a[0] + 0.62, 3.45, a[1]], [b[0] - 0.62, 3.45, b[1]], 0.75]);
             }
             const flagsB = bunting(k, spans, ['#e94b4b', '#f6c344', '#46b3e6', '#5cc77a', '#f28bc0', '#ffffff', '#9a7cf0']);
 
@@ -830,7 +855,7 @@ window.BNB = window.BNB || {};
             beachParts.push({ g: G.cyl(0.9, 1.0, 0.5, 10), x: -6, y: SAND + 0.25, z: DZ - 9, c: '#e9c98f' }, { g: G.cyl(0.45, 0.5, 0.55, 8), x: -6, y: SAND + 0.75, z: DZ - 9, c: '#e9c98f' },
                 { g: G.cone(0.3, 0.4, 8), x: -6, y: SAND + 1.22, z: DZ - 9, c: '#e2bf82' },
                 ...[0, 1, 2, 3].map(i => ({ g: G.cyl(0.22, 0.26, 0.6, 8), x: -6 + Math.cos(i * 1.5708 + 0.78) * 0.85, y: SAND + 0.55, z: DZ - 9 + Math.sin(i * 1.5708 + 0.78) * 0.85, c: '#e9c98f' })),
-                { g: G.cyl(0.015, 0.015, 0.5, 3), x: -6, y: SAND + 1.6, z: DZ - 9, c: '#6b4a2a' }, { g: G.box(0.28, 0.16, 0.01), x: -5.86, y: SAND + 1.75, z: DZ - 9, c: '#e94b4b' },
+                { g: G.cyl(0.015, 0.015, 0.5, 4), x: -6, y: SAND + 1.6, z: DZ - 9, c: '#6b4a2a' }, { g: G.box(0.28, 0.16, 0.01), x: -6 + 0.015 + 0.14, y: SAND + 1.75, z: DZ - 9, c: '#e94b4b' },
                 { g: G.cyl(0.2, 0.15, 0.3, 8), x: -4.5, y: SAND + 0.15, z: DZ - 8.4, c: '#46b3e6' });
             // The lifeguard's hut on stilts, with a red-and-white flag.
             const lgx = 34, lgz = WZ + 4.5;
@@ -840,7 +865,7 @@ window.BNB = window.BNB || {};
                 { g: G.box(2.04, 0.5, 1.84), x: lgx, y: SAND + 3.3, z: lgz + 0.2, c: '#ffffff' }, { g: G.box(2.4, 0.12, 2.3), x: lgx, y: SAND + 3.97, z: lgz + 0.2, c: '#f4eee2' },
                 { g: G.box(0.8, 0.08, 1.6), x: lgx, y: SAND + 1.2, z: lgz + 1.6, rx: 0.9, c: '#c79c6a' },
                 { g: G.cyl(0.03, 0.03, 1.6, 4), x: lgx + 1, y: SAND + 4.8, z: lgz, c: '#9aa3ad' },
-                { g: G.box(0.6, 0.4, 0.02), x: lgx + 1.3, y: SAND + 5.35, z: lgz, c: '#e94b4b' }, { g: G.box(0.6, 0.2, 0.025), x: lgx + 1.3, y: SAND + 5.25, z: lgz, c: '#f6c344' });
+                { g: G.box(0.6, 0.4, 0.02), x: lgx + 1 + 0.03 + 0.3, y: SAND + 5.35, z: lgz, c: '#e94b4b' }, { g: G.box(0.6, 0.2, 0.025), x: lgx + 1 + 0.03 + 0.3, y: SAND + 5.25, z: lgz, c: '#f6c344' });
             k.prop(beachParts, { cast: true });
 
             // --- the pier: planks on pilings out to a domed pavilion, lamps all the way --------
