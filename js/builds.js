@@ -131,6 +131,32 @@ BNB.Builds = (function () {
             })
         },
         {
+            id: 'cupcake', name: 'Cherry Cupcake', tier: 1, world: 'kitchen',
+            blocks: author(function (k) {
+                k.add('cyl',[1.2,1.35],0,0,0,'purple',{t:'stripes',n:'Cupcake cup'});
+                k.add('cyl',[1.34,.42],0,1.35,0,'tan',{n:'Cake'});
+                k.add('cyl',[1.25,.45],0,1.77,0,'pink',{n:'Frosting'});
+                k.add('cyl',[.94,.4],0,2.22,0,'cream');
+                k.add('cyl',[.64,.36],0,2.62,0,'pink');
+                k.add('ball',[.38],0,2.98,0,'red',{n:'Cherry'});
+                k.add('cyl',[.055,.39],0,3.73,0,'green',{n:'Stem'});
+            })
+        },
+        {
+            id: 'sunflower', name: 'Sunflower', tier: 2, world: 'hill',
+            blocks: author(function (k) {
+                k.add('cyl',[.72,.92],0,0,0,'rust',{n:'Flower pot'});
+                k.add('cyl',[.87,.3],0,.92,0,'orange');
+                k.add('cyl',[.14,2.9],0,1.22,0,'green',{n:'Stem'});
+                for (const side of [-1,1]) k.add('half',[1.2,.28],side*.74,side<0?1.6:2.26,0,'lime',{n:'Leaf'});
+                k.at('cyl',[.7,.34],0,4.12,.31,'brown',{r:[90,0,0],n:'Seeds'});
+                for (let i=0;i<8;i++) {
+                    const a=i*Math.PI/4;
+                    k.at('ball',[.4],1.08*Math.cos(a),4.12+1.08*Math.sin(a),.54,i%2?'orange':'yellow',i===0?{n:'Petals'}:{});
+                }
+            })
+        },
+        {
             id: 'train', name: 'Train', tier: 2, world: 'countryside',
             blocks: author(function (k) {
                 // Laid along X on the track (z = 0); the engine leads at -x.
@@ -201,6 +227,124 @@ BNB.Builds = (function () {
                 k.at('ball', [0.19], 2.45, k.top(post) + 0.15, 0.83, 'gold', { n: 'Lamp' });
             })
         },
+        {
+            id: 'lighthouse', name: 'Lighthouse', tier: 2, world: 'cove',
+            blocks: author(function (k) {
+                k.add('cyl',[1.35,.45],0,0,0,'stone',{n:'Rocky shore'});
+                for(let i=0;i<5;i++) k.add('cyl',[1.1-i*.085,.88],0,.45+i*.88,0,i%2?'white':'red');
+                k.add('box',[.62,1.22,.16],0,.45,1.15,'navy',{n:'Door'});
+                k.at('cyl',[.2,.12],0,2.7,.98,'sky',{r:[90,0,0],n:'Window'});
+                k.add('cyl',[1.14,.25],0,4.85,0,'navy',{n:'Balcony'});
+                k.add('cyl',[.72,1.05],0,5.1,0,'yellow',{n:'Light'});
+                k.add('cone',[1.03,.8],0,6.15,0,'red',{n:'Roof'});
+                k.add('ball',[.14],0,6.95,0,'gold');
+            })
+        },
+        {
+            id: 'taxi', name: 'City Taxi', tier: 2, world: 'city',
+            blocks: author(function (k) {
+                for(const x of [-1.38,1.38]) k.add('wheels',[.62,2.45],x,0,0,'black',{n:'Wheels'});
+                k.add('box',[5.4,.96,2.2],0,1.24,0,'yellow',{n:'Car body'});
+                k.add('box',[2.65,1.12,2],.2,2.2,0,'sky',{n:'Windows'});
+                for(const s of [-1,1]) {
+                    k.add('wedge',[.81,1.12,2],.2+s*1.73,2.2,0,'sky',{r:[0,s<0?180:0,0]});
+                    k.add('box',[.17,1.12,.1],.2,2.2,s*1.05,'yellow');
+                    k.at('cyl',[.25,.12],-2.76,1.78,s*.7,'white',{r:[0,0,90],n:'Headlight'});
+                    k.add('box',[5.45,.18,.1],0,1.53,s*1.15,'navy');
+                }
+                k.add('box',[2.86,.24,2.16],.2,3.32,0,'yellow',{n:'Roof'});
+                k.add('box',[1.12,.36,.52],.2,3.56,0,'white',{t:'stripes',n:'Taxi sign'});
+            })
+        },
+        {
+            id: 'ladybug', name: 'Ladybug', tier: 3, world: 'hill',
+            blocks: author(function (k) {
+                for (const x of [-1.1,0,1.1]) for(const z of [-1,1]) k.add('cyl',[.22,.6],x,0,z,'black',{n:'Foot'});
+                k.add('box',[3.4,.24,2.6],0,.6,0,'dark',{n:'Tummy'});
+                for(const side of [-1,1]) {
+                    k.add('half',[3.4,1.23],0,.84,side*.685,'red',{n:'Wing'});
+                    for (const x of [-.88,.66]) k.at('cyl',[.29,.1],x,1.48,side*1.35,'black',{r:[90,0,0],n:'Spot'});
+                }
+                k.at('ball',[.88],-2.55,.92,0,'black',{n:'Head'});
+                for(const side of [-1,1]) {
+                    k.at('ball',[.23],-3.42,1.19,side*.59,'white',{n:'Eye'});
+                    k.at('ball',[.10],-3.64,1.22,side*.81,'navy');
+                    k.add('cyl',[.065,.68],-2.52,1.71,side*.36,'black',{n:'Antenna'});
+                    k.add('ball',[.16],-2.52,2.39,side*.36,'yellow');
+                }
+            })
+        },
+        {
+            id: 'chopper', name: 'Helicopter', tier: 3, world: 'barge',
+            blocks: author(function(k) {
+                for(const z of [-.76,.76]){
+                    k.add('box',[4,.22,.32],0,0,z,'navy',{n:'Skid'});
+                    for (const x of [-.85,.85]) k.add('box',[.28,.74,.33],x,.22,z,'silver');
+                }
+                k.add('box',[3.3,1.86,1.9],0,.96,0,'orange',{n:'Cabin'});
+                k.add('box',[1.52,1.04,.12],-.85,1.62,1.01,'sky',{n:'Cockpit'});
+                k.add('box',[1.45,1.52,.1],.81,1.06,1,'yellow',{n:'Door'});
+                k.add('box',[.96,.64,.12],.82,1.76,1.11,'sky',{n:'Window'});
+                k.add('box',[3,.45,.5],3.15,1.84,0,'orange',{n:'Tail'});
+                k.add('wedge',[1,1.26,.46],4.15,2.29,0,'red',{r:[0,180,0],n:'Tail fin'});
+                k.at('cyl',[.25,.26],4.24,2.61,.36,'navy',{r:[90,0,0]});
+                k.at('box',[1.6,.19,.12],4.24,2.61,.55,'white',{n:'Tail rotor'});
+                k.add('box',[1.84,.46,1.36],.22,2.82,0,'red',{n:'Engine'});
+                k.add('cyl',[.2,.63],0,3.28,0,'silver',{n:'Mast'});
+                k.add('box',[7.6,.12,.32],0,3.91,0,'navy',{n:'Rotor'});
+                k.add('box',[.32,.12,7.6],0,4.03,0,'navy');
+                k.add('cyl',[.34,.24],0,4.15,0,'yellow',{n:'Hub'});
+            }),
+            spin: [{ids:[13],axis:'z',center:[4.24,2.61,.55],speed:2.8},
+                   {ids:[16,17,18],axis:'y',center:[0,3.91,0],speed:1.7}]
+        },
+        {
+            id: 'barn', name: 'Red Barn', tier: 3, world: 'countryside',
+            blocks: author(function(k) {
+                k.add('box',[4.5,2.85,3.1],-.95,0,0,'red',{n:'Barn'});
+                for(const side of [-1,1]){
+                    k.add('box',[1.02,1.95,.16],-.95+side*.54,0,1.63,'rust',{n:'Door'});
+                    k.add('box',[.13,2.07,.14],-.95+side*1.14,0,1.62,'white');
+                    k.add('box',[.16,2.85,.18],-.95+side*2.15,0,1.64,'white');
+                    k.add('box',[.94,.1,.08],-.95+side*.54,1.1,1.75,'white');
+                    k.add('box',[.63,.74,.15],-.95+side*1.64,1.26,1.625,'sky',{n:'Window'});
+                }
+                k.add('box',[2.42,.17,.16],-.95,2.07,1.63,'white');
+                k.add('box',[4.86,.22,3.46],-.95,2.85,0,'cream',{n:'Loft'});
+                k.add('tri',[5,1.95,3.5],-.95,3.07,0,'navy',{n:'Roof'});
+                k.at('cyl',[.48,.16],-.95,3.79,1.83,'white',{r:[90,0,0],n:'Hayloft'});
+                k.at('cyl',[.33,.08],-.95,3.79,1.95,'gold',{r:[90,0,0]});
+                for(let i=0;i<4;i++) k.add('cyl',[.89,1.22],2.68,i*1.22,-.43,i%2?'stone':'silver',i===0?{n:'Silo'}:{});
+                k.add('cone',[1.04,1.12],2.68,4.88,-.43,'teal',{n:'Silo roof'});
+                for(const x of [2.05,3.05]) k.add('cyl',[.48,1.18],x,0,1.35,'gold',{r:[90,0,0],n:'Hay bale'});
+                k.add('cyl',[.48,1.18],2.55,0.78,1.35,'yellow',{r:[90,0,0]});
+            })
+        },
+        (function(){
+            const sails=[];
+            const blocks=author(function(k){
+                k.add('cyl',[1.94,.38],0,0,0,'stone',{n:'Foundation'});
+                for(let i=0;i<5;i++) k.add('cyl',[1.6-i*.12,1.08],0,.38+1.08*i,0,i%2?'sand':'cream');
+                k.add('box',[.96,1.72,.15],0,.38,1.64,'teal',{n:'Door'});
+                k.add('cone',[1.65,1.85],0,5.78,0,'rust',{n:'Roof'});
+                k.add('ball',[.19],0,7.63,0,'gold');
+                k.at('cyl',[.27,1.02],0,4.55,1.67,'oak',{r:[90,0,0],n:'Axle'});
+                k.at('cyl',[.46,.3],0,4.55,2.33,'red',{r:[90,0,0],n:'Hub'});
+                for(let i=0;i<4;i++){
+                    const a=(i+.5)*Math.PI/2;
+                    function vane(distance,offset,w,h,color,n){
+                        sails.push(k.at('box',[w,h,.16],Math.cos(a)*distance-Math.sin(a)*offset,
+                            4.55+Math.sin(a)*distance+Math.cos(a)*offset,2.33,color,{r:[0,0,i*90+45],n:n}));
+                    }
+                    vane(2,0,3.1,.16,'oak','Sail');
+                    vane(2.265,.43,1.89,.7,'white');
+                    vane(3.36,.43,.3,.7,'teal');
+                }
+                k.at('cyl',[.22,.14],0,4.55,2.55,'gold',{r:[90,0,0],n:'Pin'});
+            });
+            return {id:'windmill',name:'Windmill',tier:3,world:'hill',blocks,
+                spin:[{ids:sails,axis:'z',center:[0,4.55,2.33],speed:-.52}]};
+        })(),
         {
             id: 'robot', name: 'Robot', tier: 3, world: 'planet',
             blocks: author(function (k) {
@@ -323,6 +467,63 @@ BNB.Builds = (function () {
                 const R = 0.32;
                 k.add('star', [R, 0.12], 0, k.top(spire) - 0.359 * R - 0.05, -0.7, 'gold', { n: 'Star', sink: true });
             })
+        },
+        {
+            id:'firetruck',name:'Fire Engine',tier:3,world:'city',
+            blocks:author(function(k){
+                for(const x of [-2.55,1.35,2.83]) k.add('wheels',[.65,2.72],x,0,0,'black',{n:'Wheels'});
+                k.add('box',[7.5,.33,2.35],0,1.3,0,'dark',{n:'Chassis'});
+                k.add('box',[2.34,2.38,2.3],-2.52,1.63,0,'red',{n:'Cab'});
+                k.add('box',[.12,1,2.05],-3.75,2.73,0,'sky',{n:'Windshield'});
+                for(const s of [-1,1]){
+                    k.add('box',[1.83,.97,.12],-2.52,2.74,s*1.21,'sky');
+                    k.at('cyl',[.22,.14],-3.76,2.13,s*.77,'yellow',{r:[0,0,90],n:'Headlight'});
+                    k.add('cyl',[.25,.35],-2.6,4.01,s*.72,'sky',{n:'Siren'});
+                }
+                k.add('box',[5,1.74,2.28],1.19,1.63,0,'red',{n:'Tank'});
+                for(const x of [-.5,.96,2.42]){
+                    k.add('box',[1.26,1.18,.12],x,1.9,1.2,'silver',{n:'Locker'});
+                    k.add('box',[.58,.1,.08],x,2.7,1.3,'navy');
+                }
+                k.at('cyl',[.55,.2],3.79,2.5,0,'yellow',{r:[0,0,90],n:'Hose'});
+                k.add('cyl',[.91,1.12],1.35,3.37,0,'navy',{n:'Ladder base'});
+                for(const s of [-1,1]) k.add('box',[7.02,.23,.2],.05,4.49,s*.76,'silver',{n:'Ladder rail'});
+                for(let i=0;i<10;i++) k.add('box',[.17,.16,1.32],-3.02+.68*i,4.53,0,'white',i===0?{n:'Rungs'}:{});
+                k.add('box',[.38,.55,2.02],-3.65,4.33,0,'red',{n:'Bucket'});
+            })
+        },
+        {
+            id:'clocktower',name:'Clock Tower',tier:4,world:'kingdom',
+            blocks:author(function(k){
+                for(const x of [-1.3,1.3]) k.add('box',[1.45,.46,3.8],x,0,0,'stone',{n:'Steps'});
+                k.add('arch',[3.48,2.36,3.32,.8,.88],0,.46,0,'adobe',{n:'Gate'});
+                for(const x of [-1.42,1.42]) for(const z of [-1.74,1.74])
+                    k.add('box',[.38,2.36,.16],x,.46,z,'cream',{n:'Column'});
+                k.add('box',[3.75,.3,3.75],0,2.82,0,'stone');
+                for(const y of [3.12,4.12]){
+                    k.add('box',[2.9,1,2.9],0,y,0,'sand');
+                    for(const s of [-1,1]){
+                        k.add('box',[.45,.68,.1],s*.72,y+.14,1.5,'navy',{n:'Window'});
+                        k.add('box',[.1,.68,.45],1.5,y+.14,s*.72,'navy');
+                    }
+                }
+                k.add('box',[3.26,.23,3.26],0,5.12,0,'teal',{n:'Balcony'});
+                k.add('box',[2.84,2.64,2.84],0,5.35,0,'navy',{n:'Clock room'});
+                k.at('cyl',[1.2,.16],0,6.67,1.5,'gold',{r:[90,0,0],n:'Clock'});
+                k.at('cyl',[1.06,.12],0,6.67,1.64,'cream',{r:[90,0,0]});
+                for(let i=0;i<12;i++){
+                    const a=i*Math.PI/6;
+                    k.at('cyl',[i%3?.052:.095,.06],Math.sin(a)*.92,6.67+Math.cos(a)*.92,1.73,'navy',{r:[90,0,0]});
+                }
+                k.at('box',[.12,.83,.08],0,7.08,1.74,'red',{n:'Minute hand'});
+                k.at('box',[.64,.14,.08],.32,6.67,1.82,'red',{n:'Hour hand'});
+                k.at('cyl',[.13,.08],0,6.67,1.9,'gold',{r:[90,0,0]});
+                k.add('box',[3.14,.18,3.14],0,7.99,0,'gold');
+                k.add('pyr',[3.2,1.1],0,8.17,0,'teal',{n:'Roof'});
+                k.add('ball',[.11],0,9.27,0,'gold',{n:'Finial'});
+            }),
+            spin:[{ids:[34],axis:'z',center:[0,6.67,1.74],speed:-.44},
+                  {ids:[35],axis:'z',center:[0,6.67,1.82],speed:-.44/12}]
         },
         {
             id: 'castle', name: 'Big Castle', tier: 4, world: 'kingdom',
@@ -570,7 +771,7 @@ BNB.Builds = (function () {
         opts = opts || {};
         const S = BNB.Shapes, errors = [], warnings = [], blocks = build.blocks;
         const floats = !!opts.zeroG;
-        const PRESSES = { house: 7, rocket: 8, tree: 6, train: 16, pyramid: 15, bridge: 12, robot: 24, pirate: 28, city: 30, castle: 50, park: 50, station: 50 };
+        const PRESSES = { cupcake:7, sunflower:14, lighthouse:12, taxi:14, ladybug:22, chopper:19, barn:24, windmill:24, firetruck:34, clocktower:40, house: 7, rocket: 8, tree: 6, train: 16, pyramid: 15, bridge: 12, robot: 24, pirate: 28, city: 30, castle: 50, park: 50, station: 50 };
         if (PRESSES[build.id] && blocks.length !== PRESSES[build.id]) errors.push(build.id + ': ' + blocks.length + ' blocks, expected ' + PRESSES[build.id]);
         if (!TIERS[build.tier]) errors.push(build.id + ': bad tier ' + build.tier);
         const rel = relations(blocks);

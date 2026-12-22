@@ -115,9 +115,14 @@ BNB.Stage = (function () {
             look.y = Math.max(look.y, f.center.y * 0.7);
             dist *= still ? 1 + (focus.dist - 1) * 0.5 : focus.dist;
         }
+        // A scene can reserve width for its base (e.g. the cupcake's plate)
+        // so the controls stay below it on narrow portrait screens.
+        const world = BNB.Sim.world();
+        const minAspect = world && world.camera && world.camera.minAspect;
+        if (minAspect && camera.aspect < minAspect) dist *= Math.min(1.9, minAspect / camera.aspect);
         const pos = BNB.Sim.cameraPos(f, dAz, dEl, dist);
         pos.add(look).sub(f.center);
-        if (!BNB.Sim.world() || !BNB.Sim.world().zeroG) pos.y = Math.max(pos.y, 0.6);
+        if (!world || !world.zeroG) pos.y = Math.max(pos.y, 0.6);
         return { pos: pos, look: look, f: f };
     }
 

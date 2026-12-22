@@ -421,8 +421,10 @@ body {
 
 @media (max-width: 700px) {
     .bnb-card { padding: 14px 14px 18px; border-radius: 24px; }
-    .bnb-grid { gap: 10px; }
+    .bnb-grid { gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .bnb-tile { padding: 5px 5px 7px; border-radius: 16px; }
+    .bnb-tile-cap { padding-inline: 2px; }
+    .bnb-tile-name { font-size: clamp(14px, 4.1vw, 20px); overflow-wrap: anywhere; }
     .bnb-size { width: 34px; height: 44px; top: 9px; right: 9px; }
     .bnb-stack { width: 22px; height: 34px; }
     .bnb-built { width: 30px; height: 30px; top: 9px; left: 9px; }
@@ -432,6 +434,25 @@ body {
     .bnb-pause-list, .bnb-done-list { grid-template-columns: 1fr; }
     .bnb-screen-menu { justify-content: center; padding-left: 10px; }
     .bnb-card-menu { transform-origin: center center; }
+}
+@media (max-width: 540px) {
+    .bnb-select-head { gap: 8px; }
+    .bnb-select-head .bnb-title { font-size: clamp(19px, 6vw, 28px); }
+    .bnb-select-foot .bnb-menu-item { min-width: 0; font-size: 18px; gap: 7px; padding: 8px; }
+    .bnb-select-foot .bnb-icon-chip { width: 36px; height: 40px; }
+    .bnb-select-foot .bnb-icon { width: 28px; }
+    .bnb-info { min-width: 0; max-width: calc(100% - 146px); padding: 8px 12px; }
+    .bnb-info-name { font-size: clamp(17px, 5vw, 23px); }
+    .bnb-info .bnb-stack { align-self: center; }
+    /* Reserve room for the switch focus ring between the two touch targets. */
+    .bnb-action {
+        width: calc(50% - 27px); height: 86px; padding: 0 5px; border-radius: 22px;
+        gap: 5px; justify-content: center; font-size: clamp(18px, 5.5vw, 26px);
+    }
+    .bnb-build-btn { left: max(17px, env(safe-area-inset-left)); }
+    .bnb-destroy-btn { right: max(17px, env(safe-area-inset-right)); }
+    .bnb-action-icon { width: 10vw; height: 11vw; border-radius: 12px; }
+    .bnb-action-icon .bnb-icon { width: 9vw; height: 9vw; }
 }
 @media (max-height: 560px) {
     .bnb-action { height: 92px; font-size: 28px; }

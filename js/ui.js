@@ -6,7 +6,7 @@
  * scrolls. The scan list for whatever is showing comes from scannables().
  *
  * Main menu (designer's spec): Build, Settings, Exit.
- * Build Select: a 3x3 grid of picture tiles over two pages, smallest build
+ * Build Select: a 3x3 grid of picture tiles over three pages, smallest build
  *   first; each tile shows its size as a stack of one to four blocks.
  * Play: Build (bottom left), Destroy (bottom right), Pause (top right), scanned
  *   in that order. Build disappears once the build is finished (or once

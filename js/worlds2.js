@@ -1,11 +1,11 @@
 /**
- * NARBE Build n Bash - the huge builds' worlds: kingdom (Big Castle),
+ * NARBE Build n Bash - kitchen (Cherry Cupcake), kingdom (Big Castle),
  * boardwalk (Amusement Park) and space (Space Station).
  *
  * Same contract and kit as js/worlds.js (read its header); kept in a file of
  * their own so two people can work on worlds at once.
  *
- * These three are laid out in the PICTURE's frame: u runs to the right of the
+ * These worlds are laid out in the PICTURE's frame: u runs to the right of the
  * game camera's view, v straight away from the camera (v > 0 is behind the
  * plot). That keeps each world's landmarks where the camera can see them, on
  * either side of the build, and the strip straight behind the build calm.
@@ -1301,4 +1301,124 @@ window.BNB = window.BNB || {};
             }
         };
     }
+    // Kitchen counter — Cherry Cupcake. The plate is flush with the physics
+    // floor. Keep the tools on the far side and out of the clear building area.
+    BNB.Worlds.register('kitchen', {
+        name: 'Sunny Kitchen',
+        sky: ['#7ac9ef', '#ace2f5', '#fdf2da'],
+        fog: {color:'#fff4d9', near:12, far:36},
+        light: {sky:'#fff9ed', ground:'#ffe2c5', hemi:1.55, sun:'#fff3dd', sunIntensity:2.0, dir:[-.92,1.25,.55]},
+        dust: '#fff5e4',
+        camera: {el:14, minAspect:.83},
+        build: function (k) {
+            const F=camFrame(k), G=k.G, T=k.THREE;
+            const parts=[], cream='#fff7df', mint='#56b7ae', dark='#217775', wood='#cc834d';
+            const cylinder=(r,h)=>G.cyl(r,r,h,24);
+            const ring=(radius,tube)=>G.torus(radius,tube,6,36);
+            function add(g,c,x,y,z,pose) { parts.push(Object.assign({g,c,x,y,z},pose)); }
+            function box(c,x,y,z,w,h,d) { add(G.box(w,h,d),c,x,y,z); }
+            function oval(c,x,y,z,w,h,d,rz) {
+                add(G.sphere(1,12,8),c,x,y,z,{sx:w,sy:h,sz:d,rz:rz||0});
+            }
+            function band(c,x,y,z,r,t) { add(ring(r,t),c,x,y,z,{rx:Math.PI/2}); }
+
+            // Butcher block, thin breadboard seams and the blue-edged china plate.
+            const planks=['#ebae70','#f7c484','#efb676','#f6bf7f','#f4bb7b'];
+            box('#ab643b',0,-.31,2,56,.4,19);
+            for(let i=0;i<20;i++){
+                const z=i*.94-6.82;
+                box(planks[i%5],0,-.095,z,56,.1,.927);
+                if(k.detail>.5) for(let j=0;j<8;j++){
+                    const x=j*2.6-10+k.rand();
+                    box('#e5a061',x,-.043,z+k.range(-.39,.39),k.range(.4,1.7),.003,.012);
+                }
+            }
+            add(cylinder(2.12,.015),'#c17f53',.05,-.036,.05);
+            add(G.cyl(2.16,1.95,.041,64),cream,0,-.0235,0);
+            add(G.cyl(1.83,1.96,.009,64),'#fffdf5',0,-.0055,0);
+            band('#369da7',0,.006,0,2.105,.04);
+            band('#76cfce',0,.002,0,1.97,.016);
+
+            // Glazed tile backsplash and shaker cabinets around a garden window.
+            box('#fcf7dc',0,5,-7.31,64,12,.3);
+            const tiles=['#b6dbd3','#c1e1d9','#cbe9df','#bfe2dd'];
+            for(let row=0;row<6;row++)for(let col=-10;col<=10;col++){
+                box(tiles[(col+row*3+12)%4],col*1.57+(row%2)*.785,.35+row*.72,-7.13,1.54,.69,.09);
+            }
+            for(const s of [-1,1]){
+                for(let n=0;n<4;n++){
+                    const x=s*(5.41+n*3.8);
+                    box(dark,x,7.02,-6.5,3.82,6.6,1.35);
+                    box(mint,x,7.08,-5.78,3.74,6.53,.2);
+                    box('#439d99',x,7.09,-5.66,3.1,5.86,.08);
+                    box('#71c5b9',x,7.09,-5.59,2.94,5.68,.08);
+                    oval('#e2a349',x-s*1.39,4.38,-5.39,.17,.17,.17);
+                }
+            }
+            box('#8bd6f4',0,5.5,-7.06,7,8.3,.18);
+            const hill = new T.SphereGeometry(1,20,6,0,Math.PI*2,0,Math.PI/2);
+            for(const s of [-1,1]) {
+                add(hill,s<0?'#82c88f':'#a2d777',s*1.38,1.51,-6.92,{sx:2.01,sy:s<0?1.14:1.32,sz:.08});
+                for(let i=-1;i<=1;i++)oval('#fffef7',s*1.88+i*.36,(s<0?4.06:3.68),-6.9,.38,i===0 ? .46 : .23,.07);
+                box(cream,s*3.42,5.45,-6.84,.26,8,.44);
+                box(cream,s*1.16,5.45,-6.77,.12,8,.36);
+            }
+            box(cream,0,3.19,-6.74,6.84,.14,.38);
+            box('#edc795',0,1.3,-6.68,7.44,.16,1.03);
+            box(cream,0,1.53,-6.65,7.56,.33,1.09);
+            for(let i=-5;i<=5;i++){
+                const color=i%2?'#f49b81':'#fff0cf';
+                box(color,i*.62,7.29,-6.33,.62,4,.18);
+                oval(color,i*.62,5.31,-6.33,.31,.27,.09);
+            }
+
+            // A mixing bowl with a long wooden spoon and a silicone spatula.
+            const bx=-4.6, bz=-3.25;
+            add(cylinder(1,.008),'#cb864f',bx+.09,-.039,bz+.02,{sx:1.12,sz:.97});
+            add(G.cyl(1.6,.86,1.36,32),'#2f9fbe',bx,.65,bz);
+            band('#146c8d',bx,.05,bz,.87,.09);
+            band('#ffe8bd',bx,1.27,bz,1.56,.115);
+            add(cylinder(1.49,.025),'#317f94',bx,1.335,bz);
+            add(cylinder(1.3,.026),'#ffda9f',bx,1.362,bz);
+            for(let i=-3;i<=3;i++){
+                oval(cream,bx+Math.sin(i*.43)*1.31,.76,bz+Math.cos(i*.43)*1.31,.103,.106,.1);
+            }
+            add(cylinder(.095,2.38),wood,bx-.57,2.06,bz,{rz:.43});
+            oval('#d99755',bx-1.16,3.33,bz,.33,.55,.13,.43);
+            add(cylinder(.084,1.9),wood,bx+.34,1.94,bz,{rz:-.25});
+            add(G.box(.64,.95,.2),'#ee674f',bx+.61,3.05,bz,{rz:-.25});
+            oval('#ee674f',bx+.725,3.49,bz,.32,.16,.1,-.25);
+
+            // Two matching pantry jars with knob lids, and a rolling pin on
+            // a red gingham cloth. All scenery is a single batched mesh.
+            function jar(x,z,h,r,c) {
+                add(cylinder(r+.09,.008),'#cb864f',x+.07,-.039,z+.02);
+                add(cylinder(r,h),cream,x,h/2-.035,z);
+                band(c,x,.12,z,r,.045);
+                band(c,x,h-.23,z,r,.045);
+                add(G.cyl(r*.81,r+.09,.22,24),c,x,h+.066,z);
+                oval(c,x,h+.29,z,.21,.18,.21);
+                for(let i=0;i<6;i++){
+                    const a=i*Math.PI/3;
+                    oval(c,x+.22*Math.sin(a),h*.52+.22*Math.cos(a),z+r-.015,.13,.13,.07);
+                }
+                oval('#e7ad3e',x,h*.52,z+r+.03,.12,.12,.072);
+            }
+            jar(4.17,-4.26,2.12,.79,mint);
+            jar(5.99,-4.62,2.72,.88,'#e98067');
+            const checks=['#fff1db','#f99a86','#df514d'];
+            for(let x=0;x<12;x++)for(let z=0;z<7;z++){
+                box(checks[(x%2)+(z%2)],3.22+x*.385,-.01,-2.46+z*.385,.386,.065,.386);
+            }
+            const pin={rz:Math.PI/2,ry:.33,order:'YXZ'};
+            add(G.box(2.85,.006,.55),'#cc6350',5.25,.027,-1.27,{ry:.33});
+            add(cylinder(.365,2.86),'#e6a058',5.19,.4,-1.31,pin);
+            for(const s of [-1,1]){
+                const x=5.19+s*1.68*Math.cos(.33),z=-1.31-s*1.68*Math.sin(.33);
+                add(cylinder(.137,.54),'#be4742',x,.4,z,pin);
+                oval('#be4742',x+s*.24,.4,z-s*.08,.155,.15,.15);
+            }
+            k.prop(parts,{x:F.cx,z:F.cz,ry:F.face});
+        }
+    });
 })();
