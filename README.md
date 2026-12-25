@@ -11,6 +11,14 @@ No score, no timer and nothing to lose.
 Three.js r155 and ammo.js (Bullet physics, the same build as Benny's Ballista),
 both vendored in `vendor/` because the hub runs offline.
 
+## Hub switch controls
+
+Use **Scan** (Space by default) to move the highlight and **Select** (Enter) to choose. With **Auto Scan**, the highlight moves for you. In [Hub Settings](https://narbehouse.github.io/bennyshub/), you can change the buttons and choose whether a tap acts on press or on release. With **On Press** or hold shortcuts off, each tap acts once. To turn off Auto Scan in a game, select the same setting again to confirm.
+
+Repeating a build by holding Select requires the Hub’s repeating hold shortcuts and the game’s **Hold to Build** setting. You can always select one block at a time.
+
+The Space, Enter and hold instructions below describe the default buttons with **On Release** and hold shortcuts enabled. Use your assigned Scan and Select buttons in their place.
+
 ## Playing
 
 | Screen | Choices (scan order) |

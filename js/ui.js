@@ -443,17 +443,16 @@ BNB.UI = (function () {
 
     /** Printed AND read aloud from these same lines, so the two never drift. */
     function helpLines() {
-        const auto = autoOn();
+        const { repeat, select } = window.NarbeSwitchInput.hints();
         const lines = [
             'Pick a build. Choose *Build* to put the next block in place, and keep choosing it to finish.'
         ];
-        if (S().get('holdBuild')) lines.push('Or hold *Enter* on *Build*. After 3 seconds it keeps building, one block every second, until you let go or it is finished.');
+        if (repeat && S().get('holdBuild')) lines.push('Or hold *' + select + '* on *Build*. After 3 seconds it keeps building, one block every second, until you let go or it is finished.');
         lines.push('Choose *Destroy* any time, even halfway, and something silly knocks it all down.');
         if (S().get('chunked')) lines.push('Big builds come down in chunks. Choose *Destroy* again for each chunk.');
         lines.push('When it is all knocked down, choose *Build Again* or *Pick Another*.');
         lines.push('*Pause* is always in the scan, at the top right.');
-        lines.push(auto ? 'The highlight moves by itself. *Enter* chooses.'
-            : '*Tap Space* to move the highlight and *hold Space* to go back. *Enter* chooses.');
+        lines.push(window.NarbeSwitchInput.menuHint());
         lines.push('There is no score, no timer and no way to lose.');
         return lines;
     }
@@ -517,8 +516,8 @@ BNB.UI = (function () {
                 after: () => ttsOn() ? 'Speaking on. Everything is read aloud.' : '' },
             { id: 'voice', label: 'Voice', value: voiceName, action: () => { try { vm().cycleVoice(); } catch (e) { /* none */ } },
                 after: () => 'Voice, ' + voiceName() + '. This is the voice you will hear.' },
-            { id: 'hold', label: 'Hold to Build', value: () => onOff(s.get('holdBuild')), action: () => s.toggle('holdBuild'),
-                after: () => s.get('holdBuild') ? 'Hold to build on. A press builds one block. Hold Enter on Build for 3 seconds and it keeps building, one block every second.' : 'Hold to build off. Every press builds one block, however long it is held.' },
+            ...(window.NarbeSwitchInput.hints().repeat ? [{ id: 'hold', label: 'Hold to Build', value: () => onOff(s.get('holdBuild')), action: () => s.toggle('holdBuild'),
+                after: () => s.get('holdBuild') ? 'Hold to build on. A press builds one block. Hold ' + window.NarbeSwitchInput.label('select') + ' on Build for 3 seconds and it keeps building, one block every second.' : 'Hold to build off. Every press builds one block, however long it is held.' }] : []),
             { id: 'names', label: 'Piece Names', value: () => onOff(s.get('pieceNames')), action: () => s.toggle('pieceNames'),
                 after: () => s.get('pieceNames') ? 'Piece names on. Special pieces, like a door or a roof, are said as they land.' : 'Piece names off.' },
             { id: 'chunks', label: 'Big Builds Fall', value: () => s.get('chunked') ? 'In Chunks' : 'All at Once',
@@ -539,7 +538,7 @@ BNB.UI = (function () {
                 action: () => s.cycle('highlightColorIndex', s.HIGHLIGHT_COLORS.length), after: () => 'Highlight color, ' + s.highlightColorName() + '.' },
             { id: 'auto', label: 'Auto Scan', value: () => autoOn() ? 'On — One Switch' : 'Off — Two Switches',
                 action: () => { try { sm().toggleAutoScan(); } catch (e) { /* none */ } },
-                after: () => autoOn() ? 'Auto scan on. One switch. The highlight moves by itself and Enter chooses.' : 'Auto scan off. Two switches. Space moves the highlight and Enter chooses.' },
+                after: () => window.NarbeSwitchInput.autoHint() },
             { id: 'speed', label: 'Scan Speed', value: speedLabel, action: () => { try { sm().cycleScanSpeed(); } catch (e) { /* none */ } },
                 after: () => 'Scan speed, ' + speedLabel() + '.' },
             { id: 'sound', label: 'Sound Effects', value: () => onOff(s.get('sound')), action: () => { s.toggle('sound'); BNB.Sound.sample(); },

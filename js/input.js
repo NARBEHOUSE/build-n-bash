@@ -44,12 +44,16 @@ BNB.Input = (function () {
     let spaceHeld = false, enterHeld = false, braking = false, cancelSpaceRelease = false;
     let backTimer = null, backRepeat = null;
     let previousAuto = false;
+    let switchPolicy = '';
     let windowActive = true;
     let highlightListener = null;
     /** A hold on a repeating choice: { id, source: 'key' | 'pointer', fired, timer, el }. */
     let hold = null;
 
     function SM() { return window.NarbeScanManager; }
+    function currentSwitchPolicy() {
+        return window.NarbeSwitchInput?.desktop ? JSON.stringify(SM()?.getSwitchPreferences?.()) : '';
+    }
     function scanInterval() { try { return SM().getScanInterval() || 2000; } catch (e) { return 2000; } }
 
     // --- the scan list -----------------------------------------------------------------
@@ -63,6 +67,13 @@ BNB.Input = (function () {
             onHighlight: function (item) {
                 const previous = focused;
                 focused = item ? item.source : null;
+                // A redraw may replace the element but a switch release still
+                // belongs to the original choice, never to its neighbour.
+                if (window.NarbeSwitchInput?.desktop && enterHeld && previous?.id !== focused?.id) {
+                    enterHeld = false;
+                    if (hold?.source === 'key') endHold();
+                    choice?.setInputHeld(spaceHeld);
+                }
                 paint();
                 if (focused && previous !== focused) BNB.Sound.blip();
                 if (!item && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -130,6 +141,7 @@ BNB.Input = (function () {
             });
             item.el.addEventListener('pointerdown', function (e) {
                 if (!enabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                if (window.NarbeSwitchInput?.desktop && (enterHeld || spaceHeld || braking)) cancelSwitch();
                 endHold();
                 const current = items.find(it => it.el === item.el);
                 if (holdable(current)) beginHold(current, 'pointer');
@@ -142,7 +154,7 @@ BNB.Input = (function () {
 
     // --- Hold to Build: a held Enter (or finger) repeats the choice ---------------------------
 
-    function holdable(item) { return !!(item && item.hold && item.el && typeof item.action === 'function'); }
+    function holdable(item) { return !!(item && item.hold && window.NarbeSwitchInput.hints().repeat && item.el && typeof item.action === 'function'); }
 
     function holdLook(el, mode) {
         if (!el) return;
@@ -302,18 +314,26 @@ BNB.Input = (function () {
     function onCancelled(e) {
         const code = e.detail && e.detail.code;
         if (!code) { clearAll(); return; }
+        // A remapped switch can arrive with its physical code. Cancel this
+        // scanner's gesture without ending a separate pointer hold.
+        if (window.NarbeSwitchInput?.desktop) { cancelSwitch(); return; }
         if (choice) choice.cancelInput();
         braking = false;
         if (isEnter(code)) { enterHeld = false; if (hold && hold.source === 'key') endHold(); }
         if (code === 'Space') clearSpaceState();
     }
 
-    function clearAll() {
+    function cancelSwitch() {
         clearSpaceState();
-        endHold();
+        if (hold?.source === 'key') endHold();
         enterHeld = false;
         braking = false;
         if (choice) choice.cancelInput();
+    }
+
+    function clearAll() {
+        endHold();
+        cancelSwitch();
     }
 
     // --- game controllers: A is Enter (choose), every other button is Space (next) -------------
@@ -339,6 +359,7 @@ BNB.Input = (function () {
     // --- lifecycle ----------------------------------------------------------------------------
 
     function init() {
+        switchPolicy = currentSwitchPolicy();
         try { previousAuto = !!SM().getSettings().autoScan; } catch (e) { previousAuto = false; }
         document.addEventListener('keydown', onKeyDown);
         document.addEventListener('keyup', onKeyUp);
@@ -349,6 +370,9 @@ BNB.Input = (function () {
         window.addEventListener('gamepaddisconnected', function (e) { clearAll(); if (e.gamepad) delete padPrev[e.gamepad.index]; });
         if (SM() && SM().subscribe) {
             SM().subscribe(function (next) {
+                const policy = currentSwitchPolicy();
+                if (policy !== switchPolicy && (enterHeld || spaceHeld || braking)) cancelSwitch();
+                switchPolicy = policy;
                 if (next.autoScan !== previousAuto && spaceHeld) {
                     if (backTimer) { clearTimeout(backTimer); backTimer = null; }
                     if (backRepeat) { clearInterval(backRepeat); backRepeat = null; }
